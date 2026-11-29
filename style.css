@@ -253,13 +253,7 @@ button, input, select { font: inherit; color: inherit; }
 .tags .tip-wrap { margin-left: -0.1rem; }
 .tags .tag-quiet { order: 3; }
 .result-links { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
-.listen-btn { width: 100%; gap: 0.55rem; color: #fff; }
-.listen-ytm { background: #e8112d; }
-.listen-spotify { background: #1db954; color: #000; }
-@media (hover: hover) and (pointer: fine) {
-  .listen-ytm:hover { background: #ff1f3d; }
-  .listen-spotify:hover { background: #1ed760; }
-}
+.listen-btn { width: 100%; gap: 0.5rem; }
 .result.morph h2, .result.morph .artist { will-change: transform; }
 .segment { margin-top: 0.3rem; color: var(--muted); font-size: 0.82rem; }
 .tag-quiet { background: var(--surface-2); color: var(--muted); }
