@@ -141,7 +141,12 @@ async function confirmLibrary(region,name){
   morphHeight(prepEl,()=>{$('#prep-start').hidden=true;$('#prep-progress-wrap').hidden=false;});
   $('#prep-progress-wrap').animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:260,easing:EASE});
 }
-$('#prep-start').onclick=()=>{const go=startLibrary;startLibrary=null;go?.();};
+// Warm microphone permission during setup's user gesture so tapping the mic later starts listening immediately.
+function preflightMicrophone(){
+  if(!navigator.mediaDevices?.getUserMedia)return;
+  navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{stream.getTracks().forEach(track=>track.stop());},()=>{});
+}
+$('#prep-start').onclick=()=>{preflightMicrophone();const go=startLibrary;startLibrary=null;go?.();};
 $('#prep-retry').onclick=()=>prepare();
 $('#model-files').onchange=async event=>{
   const files=[...event.target.files],library=files.find(file=>file.name.endsWith('.so')),config=files.find(file=>!file.name.endsWith('.so'));

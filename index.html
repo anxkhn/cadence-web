@@ -95,9 +95,9 @@
   </article>
 
   <section id="ready-extras" class="extras" hidden>
-    <p class="try">Try it: play <a href="https://music.youtube.com/watch?v=GqWYJT-iMTw" target="_blank" rel="noreferrer">Baby by Justin Bieber</a> on another device or tab, then tap the mic.</p>
+    <p class="try">Play <a href="https://music.youtube.com/watch?v=GqWYJT-iMTw" target="_blank" rel="noreferrer">any music</a> around you, and Cadence will identify it.</p>
     <details class="how">
-      <summary>How it works</summary>
+      <summary><span>How it works</span><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.25 8 9.75l3.5-3.5"/></svg></summary>
       <ol>
         <li>Tap the mic while a song plays.</li>
         <li>Cadence listens for up to 12 seconds and turns the sound into a fingerprint.</li>
@@ -187,14 +187,16 @@
   </div>
 </main>
 <footer class="foot">
-  <div class="foot-row">
-    <p><a href="https://github.com/anxkhn/cadence-web" target="_blank" rel="noreferrer">Built with Cadence</a><span aria-hidden="true"> · </span><a href="https://github.com/anxkhn/cadence-core" target="_blank" rel="noreferrer">core</a></p>
-    <button id="install" class="btn btn-secondary btn-small" type="button" hidden>Install app</button>
-    <p id="ios-hint" class="ios-hint" hidden>To install, tap Share, then Add to Home Screen.</p>
-  </div>
-  <div class="foot-labs">
-    <p>explore my other experiments at <a href="https://labs.anaskhan.me" target="_blank" rel="noreferrer">labs.anaskhan.me</a></p>
-    <p class="foot-links"><a href="https://x.com/anxkhn" target="_blank" rel="noreferrer">twitter.</a><a href="https://linkedin.com/in/anxkhn" target="_blank" rel="noreferrer">linkedin.</a><a href="https://github.com/anxkhn" target="_blank" rel="noreferrer">github.</a><a href="https://anaskhan.me" target="_blank" rel="noreferrer">anaskhan.me.</a></p>
+  <div class="foot-inner">
+    <div class="foot-col">
+      <p class="foot-built"><a href="https://github.com/anxkhn/cadence-web" target="_blank" rel="noreferrer">Built with Cadence</a><span aria-hidden="true"> · </span><a href="https://github.com/anxkhn/cadence-core" target="_blank" rel="noreferrer">core</a></p>
+      <button id="install" class="foot-install" type="button" hidden>Install app</button>
+      <p id="ios-hint" class="ios-hint" hidden>To install, tap Share, then Add to Home Screen.</p>
+    </div>
+    <div class="foot-col foot-labs">
+      <p>explore my other experiments at <a href="https://labs.anaskhan.me" target="_blank" rel="noreferrer">labs.anaskhan.me</a></p>
+      <p class="foot-links"><a href="https://x.com/anxkhn" target="_blank" rel="noreferrer">twitter.</a> <a href="https://linkedin.com/in/anxkhn" target="_blank" rel="noreferrer">linkedin.</a> <a href="https://github.com/anxkhn" target="_blank" rel="noreferrer">github.</a> <a href="https://anaskhan.me" target="_blank" rel="noreferrer">anaskhan.me.</a></p>
+    </div>
   </div>
 </footer>
 <script type="module" src="./app.mjs"></script>
