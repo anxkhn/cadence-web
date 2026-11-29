@@ -1,6 +1,8 @@
-# Cadence Web
+# Cadence
 
-Offline song recognition PWA powered by WebAssembly, WebGPU, and the Origin Private File System (OPFS). Download a regional song library once, then identify playing music with zero network calls.
+Shazam-style song recognition that runs entirely inside a browser tab. You download the model and a regional song library once, and from then on every song is identified on your device with zero server calls.
+
+**Try it live: [labs.anaskhan.me/cadence](https://labs.anaskhan.me/cadence/)**
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-labs.anaskhan.me%2Fcadence-111111?style=flat-square)](https://labs.anaskhan.me/cadence/)
 [![PWA](https://img.shields.io/badge/PWA-Offline--First-0f766e?style=flat-square)](#browser-storage-and-offline-budget)
@@ -8,10 +10,20 @@ Offline song recognition PWA powered by WebAssembly, WebGPU, and the Origin Priv
 [![WebGPU](https://img.shields.io/badge/WebGPU-CPU--Verified-005a9c?style=flat-square)](./ARCHITECTURE.md#webgpu-vs-cpu-wasm-verification)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-16a34a?style=flat-square)](./package.json)
 
-**Live Demo: [https://labs.anaskhan.me/cadence/](https://labs.anaskhan.me/cadence/)**
+[![Cadence listening screen](https://labs.anaskhan.me/cadence/preview.png)](https://labs.anaskhan.me/cadence/)
+
+The fingerprinter runs in WebAssembly (with a CPU-verified WebGPU path), the song index lives in the Origin Private File System, and the whole thing installs as a PWA. Your audio never leaves the tab.
 
 > [!NOTE]
 > Everything runs inside your browser tab. No audio leaves the device, no recognition backend exists, and no native code executes. After the one-time regional library download, Cadence works completely offline.
+
+## Using the app
+
+1. Open the live demo and tap **Download library**. This fetches the model and your regional library, and it is also when the browser asks for microphone permission.
+2. Tap to listen. A live leaderboard updates every second from 5 s to 12 s, and recording stops early once one song is clearly ahead.
+3. No match? The result links straight to the **Library** view, where you can install or switch to another region and try again.
+
+While listening, Cadence plays one of 9 Canvas animations. A new one is picked at random on each refresh, and you can lock your favorite in the **Library** view.
 
 ## Architecture overview
 
