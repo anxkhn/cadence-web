@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile,access} from 'node:fs/promises';
 import {PUBLIC_ASSETS} from '../static-assets.mjs';
 import {regionPacks} from '../datasets.mjs';
+import {ORB_STYLES,readOrbPreference,writeOrbPreference,resolveOrbStyle} from '../orb.mjs';
 
 const read=path=>readFile(new URL(`../${path}`,import.meta.url));
 
@@ -50,4 +51,16 @@ test('regionPacks keeps core plus the regional limit',()=>{
   const manifest={packs:[pack('core'),...Array.from({length:5},(_,i)=>pack(`US${String(i).padStart(32,'0')}`)),pack(`IN${'0'.repeat(32)}`)]};
   const packs=regionPacks(manifest,'US',true,3);
   assert.deepEqual(packs.map(p=>p.name.slice(0,4)),['core','US00','US00','US00']);
+});
+
+test('orb styles expose 9 options, shuffle avoids repeating the last pick, and preferences persist',()=>{
+  assert.equal(ORB_STYLES.length,9);
+  assert.ok(!ORB_STYLES.some(s=>s.id==='cymatic'));
+  const mem=new Map(),storage={getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,String(v)),removeItem:k=>mem.delete(k)};
+  assert.equal(readOrbPreference(storage),'shuffle');
+  writeOrbPreference('ferrofluid',storage);assert.equal(readOrbPreference(storage),'ferrofluid');
+  assert.equal(resolveOrbStyle('ferrofluid',storage),'ferrofluid');
+  writeOrbPreference('shuffle',storage);assert.equal(readOrbPreference(storage),'shuffle');
+  const first=resolveOrbStyle('shuffle',storage,()=>0),second=resolveOrbStyle('shuffle',storage,()=>0);
+  assert.notEqual(first,second);
 });

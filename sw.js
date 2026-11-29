@@ -7,7 +7,7 @@ const PUBLIC_ASSETS=[
   './capture.mjs','./capture-worklet.js','./resampler/LICENSE-BSD.txt',
   './proto.mjs','./sstable.mjs','./distance.mjs','./distance.wasm','./nnfp.wasm',
   './resample.wasm','./gpu/model.mjs','./gpu/kernels.mjs',
-  './ui.mjs','./fonts/schibsted-grotesk-latin.woff2','./fonts/OFL.txt',
+  './ui.mjs','./orb.mjs','./fonts/schibsted-grotesk-latin.woff2','./fonts/OFL.txt',
 ];
 const CACHE='cadence-static-v13';
 const OLD=/^(?:vector-music-static-app|cadence-static)-/;

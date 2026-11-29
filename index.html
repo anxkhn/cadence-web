@@ -22,7 +22,6 @@
 <header class="bar">
   <a class="brand" href="#/"><img src="./icon.svg" alt="" width="26" height="26"><span>Cadence</span></a>
   <nav class="segmented" aria-label="Mode"><a id="nav-simple" href="#/">Listen</a><a id="nav-debug" href="#debug">Library</a></nav>
-  <p id="app-status" class="app-status" data-state="checking" hidden><span class="dot" aria-hidden="true"></span><span id="app-status-text"></span></p>
 </header>
 
 <main id="simple-view" class="simple view">
@@ -31,14 +30,10 @@
 
   <section class="stage" aria-label="Identify music">
     <button id="listen" class="mic" type="button" aria-label="Identify a song" data-state="locked" disabled>
-      <span class="ring r1" aria-hidden="true"></span><span class="ring r2" aria-hidden="true"></span><span class="ring r3" aria-hidden="true"></span>
-      <svg class="arc" viewBox="0 0 200 200" aria-hidden="true"><circle class="arc-track" cx="100" cy="100" r="96" pathLength="100"/><circle id="listen-arc" class="arc-fill" cx="100" cy="100" r="96" pathLength="100"/></svg>
-      <span class="mic-face" aria-hidden="true">
-        <svg class="glyph glyph-mic" viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.75" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v3.25"/></svg>
-        <svg class="glyph glyph-stop" viewBox="0 0 24 24" width="34" height="34" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="3"/></svg>
-      </span>
+      <canvas id="orb-canvas" class="orb-canvas" width="440" height="440" aria-hidden="true"></canvas>
     </button>
     <p id="listen-status" class="listen-status">Getting ready</p>
+    <p id="listen-hint" class="listen-hint" hidden></p>
   </section>
 
   <section id="board-wrap" class="card board" aria-labelledby="board-title" hidden>
@@ -131,6 +126,12 @@
         </div>
         <div id="region-progress" class="progress" role="progressbar" aria-label="Install progress" aria-valuemin="0" aria-valuemax="100" hidden><span id="region-bar"></span></div>
         <p id="lib-status" class="meta" role="status"></p>
+      </div>
+      <div class="add-region">
+        <label for="orb-style">Listening animation</label>
+        <div class="add-row">
+          <span class="select"><select id="orb-style"></select></span>
+        </div>
       </div>
       <footer class="panel-foot"><button id="reset-storage" class="btn btn-danger" type="button">Erase all data</button></footer>
     </section>

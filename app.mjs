@@ -4,7 +4,8 @@ import {recognizePcm} from './recognize.mjs';
 import {filePcm} from './audio-source.mjs';
 import {captureAudio} from './capture.mjs';
 import {installRegion,listDatasets,deleteLibrary,activateDataset} from './datasets.mjs';
-import {progressBar} from './ui.mjs';
+import {progressBar,morphHeight,animateDetails,segmentedThumb} from './ui.mjs';
+import {ORB_STYLES,readOrbPreference,writeOrbPreference} from './orb.mjs';
 import {formatBytes,detectRegion,regionName,SUPPORTED_REGIONS,writeReadyHint} from './cadence-state.mjs';
 import {beginMutation,isMutating,onMutationChange} from './mutation.mjs';
 
@@ -23,6 +24,15 @@ function renderRegions(installed=new Set()){
   const value=select.value||suggested;select.replaceChildren(top,rest);select.value=value;
 }
 renderRegions();
+
+// Listening animation style selector (defaults to shuffling on each refresh).
+const orbSelect=$('#orb-style');
+if(orbSelect){
+  const opt=(value,text)=>Object.assign(document.createElement('option'),{value,textContent:text});
+  orbSelect.replaceChildren(opt('shuffle','Shuffle on refresh'),...ORB_STYLES.map(s=>opt(s.id,s.name)));
+  orbSelect.value=readOrbPreference();
+  orbSelect.onchange=()=>{writeOrbPreference(orbSelect.value);window.dispatchEvent(new CustomEvent('cadence:orb-style',{detail:orbSelect.value}));};
+}
 
 function libraryBusy(){
   const busy=!!libraryTask||isMutating()||!!testRun;
@@ -60,11 +70,21 @@ async function renderLibraries(){
   try{
     savedModel().then(model=>{$('#lib-model').textContent=model?'Recognition model installed':'Recognition model not installed';},()=>{$('#lib-model').textContent='Recognition model unreadable';});
     const {datasets,active}=await listDatasets(),list=$('#lib-list');
-    const before=new Set([...list.children].map(li=>li.dataset.key).filter(Boolean)),rows=datasets.map(libRow);
-    if(before.size)for(const row of rows)if(!before.has(row.dataset.key))row.classList.add('enter');
-    list.replaceChildren(...rows);
+    const beforeRects=new Map();
+    for(const li of list.children)if(li.dataset.key)beforeRects.set(li.dataset.key,li.getBoundingClientRect().top);
+    const rows=datasets.map(libRow);
+    if(beforeRects.size)for(const row of rows)if(!beforeRects.has(row.dataset.key))row.classList.add('enter');
+    morphHeight(list,()=>{
+      list.replaceChildren(...rows);
+      if(!datasets.length){const li=document.createElement('li');li.className='empty';li.textContent='No libraries yet. Install a region below.';list.append(li);}
+    });
+    const afterRects=new Map();
+    for(const row of rows)afterRects.set(row.dataset.key,row.getBoundingClientRect().top);
+    for(const row of rows){
+      const a=beforeRects.get(row.dataset.key),b=afterRects.get(row.dataset.key);
+      if(a!==undefined&&Math.abs(a-b)>0.5)row.animate([{transform:`translateY(${a-b}px)`},{transform:'none'}],{duration:260,easing:'cubic-bezier(0.23, 1, 0.32, 1)'});
+    }
     renderRegions(new Set(datasets.filter(group=>group.complete&&group.region!=='core').map(group=>group.region)));
-    if(!datasets.length){const li=document.createElement('li');li.className='empty';li.textContent='No libraries yet. Install a region below.';list.append(li);}
     if(!status.dataset.keep)status.textContent=active.damaged?'The active library record is unreadable. Install or switch a region to repair it.':'';
     delete status.dataset.keep;libraryBusy();
   }catch(error){status.textContent=error.message;}
@@ -111,7 +131,13 @@ drop.addEventListener('dragover',event=>{event.preventDefault();drop.dataset.ove
 drop.addEventListener('dragleave',()=>delete drop.dataset.over);
 drop.addEventListener('drop',event=>{event.preventDefault();delete drop.dataset.over;const file=event.dataTransfer.files[0];if(file)chooseFile(file);});
 
-const metric=(id,text)=>{$('#m-empty').hidden=true;$('#m-body').hidden=false;$(`#m-${id}`).textContent=text;};
+const metric=(id,text)=>{$(`#m-${id}`).textContent=text;};
+function revealInspector(){
+  const body=$('#m-body'),empty=$('#m-empty');
+  if(!body.hidden)return;
+  morphHeight($('.panel-inspector'),()=>{empty.hidden=true;body.hidden=false;});
+  [...body.querySelectorAll('.metrics > div')].forEach((cell,i)=>cell.animate([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:200,delay:i*18,easing:'cubic-bezier(0.23, 1, 0.32, 1)',fill:'backwards'}));
+}
 function inspect(result,{backend,library}){
   const labels={MATCH:'Match',NO_MATCH:'No match',NOT_MUSIC:'Not music',SILENCE:'Silence'};
   metric('status',labels[result.status]||result.status);
@@ -125,6 +151,7 @@ function inspect(result,{backend,library}){
   metric('library',library);
   const candidates=(result.candidates||[]).slice(0,10).map(({score,offset,metadata})=>({title:metadata?.title,artist:metadata?.artist,score:Number(score.toFixed(4)),offset}));
   $('#m-candidates').textContent=candidates.length?JSON.stringify(candidates,null,2):'No candidates';
+  revealInspector();
 }
 async function testSetup(signal){
   const model=await savedModel();if(!model)throw new Error('Install the recognition model first. Open Listen to set it up.');
@@ -168,11 +195,20 @@ $('#test-tab').onclick=()=>testJob(async signal=>{
   return latest.status==='MATCH'?'Found a match in the tab':'No match in the tab audio';
 });
 
+// Sliding clip-path thumbs for Audio tester radio pills + smooth Candidates accordion.
+const pillPlacers=[...document.querySelectorAll('.pills')].map(group=>{
+  const place=segmentedThumb(group,()=>group.querySelector('input:checked')?.closest('label'));
+  group.addEventListener('change',()=>place(true));
+  return place;
+});
+const placePills=(animate=false)=>requestAnimationFrame(()=>pillPlacers.forEach(place=>place(animate)));
+animateDetails($('.raw'));
+
 onMutationChange(()=>{libraryBusy();if(!libraryTask)renderLibraries();});
 window.addEventListener('cadence:leave-debug',()=>testRun?.abort());
-window.addEventListener('hashchange',()=>{if(/^#\/?debug/i.test(location.hash))renderLibraries();});
+window.addEventListener('hashchange',()=>{if(/^#\/?debug/i.test(location.hash)){renderLibraries();placePills(false);}});
 window.addEventListener('pagehide',()=>{testRun?.abort();libraryTask?.abort();});
-if(/^#\/?debug/i.test(location.hash))renderLibraries();
+if(/^#\/?debug/i.test(location.hash)){renderLibraries();placePills(false);}
 testBusy(false);
 // Install: Chromium offers a prompt event; iOS Safari only installs through the Share sheet.
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;

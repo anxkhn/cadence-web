@@ -7,6 +7,6 @@ export const PUBLIC_ASSETS=[
   './capture.mjs','./capture-worklet.js','./resampler/LICENSE-BSD.txt',
   './proto.mjs','./sstable.mjs','./distance.mjs','./distance.wasm','./nnfp.wasm',
   './resample.wasm','./gpu/model.mjs','./gpu/kernels.mjs',
-  './ui.mjs','./fonts/schibsted-grotesk-latin.woff2','./fonts/OFL.txt',
+  './ui.mjs','./orb.mjs','./fonts/schibsted-grotesk-latin.woff2','./fonts/OFL.txt',
 ];
 export const APP_CSP="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; connect-src 'self' https://storage.googleapis.com; media-src 'self' blob:; worker-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
