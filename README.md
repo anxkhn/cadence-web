@@ -1,6 +1,8 @@
 # Cadence
 
-Shazam-style song recognition that runs entirely inside a browser tab. You download the model and a regional song library once, and from then on every song is identified on your device with zero server calls.
+### Tap to identify music offline.
+
+Cadence recognizes songs entirely inside your browser tab. Download the model and a regional song library once, and every song after that is identified on your device with no internet and no server.
 
 **Try it live: [labs.anaskhan.me/cadence](https://labs.anaskhan.me/cadence/)**
 
@@ -10,7 +12,14 @@ Shazam-style song recognition that runs entirely inside a browser tab. You downl
 [![WebGPU](https://img.shields.io/badge/WebGPU-CPU--Verified-005a9c?style=flat-square)](./ARCHITECTURE.md#webgpu-vs-cpu-wasm-verification)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-16a34a?style=flat-square)](./package.json)
 
-[![Cadence listening screen](https://labs.anaskhan.me/cadence/preview.png)](https://labs.anaskhan.me/cadence/)
+[![Cadence: tap to identify music offline](./docs/screenshots/desktop.png)](https://labs.anaskhan.me/cadence/)
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="./docs/screenshots/mobile-ready.png" alt="Cadence ready to listen on a phone" width="280"><br><sub>Ready to listen</sub></td>
+    <td align="center" width="50%"><img src="./docs/screenshots/mobile-result.png" alt="Cadence showing an identified song with YT Music and Spotify buttons" width="280"><br><sub>Song identified, open it in YT Music or Spotify</sub></td>
+  </tr>
+</table>
 
 The fingerprinter runs in WebAssembly (with a CPU-verified WebGPU path), the song index lives in the Origin Private File System, and the whole thing installs as a PWA. Your audio never leaves the tab.
 

@@ -1,5 +1,7 @@
 # Cadence
 
+Tap to identify music offline.
+
 > Offline song recognition PWA running entirely inside a browser tab using WebAssembly, WebGPU, and OPFS. One-time regional library download, then zero network calls.
 
 ## Links

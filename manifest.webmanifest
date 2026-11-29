@@ -1,7 +1,7 @@
 {
   "name": "Cadence",
   "short_name": "Cadence",
-  "description": "Identify the song that is playing, offline after a one-time download.",
+  "description": "Tap to identify music offline. Song recognition that runs entirely in your browser.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
