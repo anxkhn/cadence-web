@@ -69,6 +69,12 @@ async function renderLibraries(){
   const status=$('#lib-status');
   try{
     savedModel().then(model=>{$('#lib-model').textContent=model?'Recognition model installed':'Recognition model not installed';},()=>{$('#lib-model').textContent='Recognition model unreadable';});
+    navigator.storage?.estimate?.().then(({usage=0,quota=0})=>{
+      if(!quota)return;
+      $('#lib-usage').hidden=false;
+      $('#lib-usage-bar').style.transform=`scaleX(${Math.min(1,usage/quota)})`;
+      $('#lib-usage-text').textContent=`${formatBytes(usage)} used of ${formatBytes(quota)} available`;
+    },()=>{});
     const {datasets,active}=await listDatasets(),list=$('#lib-list');
     const beforeRects=new Map();
     for(const li of list.children)if(li.dataset.key)beforeRects.set(li.dataset.key,li.getBoundingClientRect().top);
@@ -135,7 +141,7 @@ const metric=(id,text)=>{$(`#m-${id}`).textContent=text;};
 function revealInspector(){
   const body=$('#m-body'),empty=$('#m-empty');
   if(!body.hidden)return;
-  morphHeight($('.panel-inspector'),()=>{empty.hidden=true;body.hidden=false;});
+  morphHeight($('.inspector'),()=>{empty.hidden=true;body.hidden=false;});
   [...body.querySelectorAll('.metrics > div')].forEach((cell,i)=>cell.animate([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:200,delay:i*18,easing:'cubic-bezier(0.23, 1, 0.32, 1)',fill:'backwards'}));
 }
 function inspect(result,{backend,library}){

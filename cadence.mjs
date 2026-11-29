@@ -77,14 +77,14 @@ function setReady(state){
   writeReadyHint(globalThis.localStorage,true);
   if(!fromSetup){
     prepEl.hidden=true;delete simpleView.dataset.setup;listen.disabled=false;$('#ready-extras').hidden=false;
-    setListen('idle','Tap to identify');
+    setListen('idle','Tap to identify music offline');
     return;
   }
   const micBefore=listen.getBoundingClientRect();
   prepEl.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-8px) scale(0.98)'}],{duration:220,easing:MORPH,fill:'forwards'}).finished.then(()=>{
     prepEl.getAnimations().forEach(a=>a.cancel());
     prepEl.hidden=true;delete simpleView.dataset.setup;listen.disabled=false;$('#ready-extras').hidden=false;
-    setListen('idle','Tap to identify');
+    setListen('idle','Tap to identify music offline');
     const micAfter=listen.getBoundingClientRect(),scale=micBefore.width/micAfter.width;
     const dx=micBefore.left+micBefore.width/2-(micAfter.left+micAfter.width/2),dy=micBefore.top+micBefore.height/2-(micAfter.top+micAfter.height/2);
     listen.animate([{transform:`translate(${dx}px,${dy}px) scale(${scale})`},{transform:'none'}],{duration:480,easing:MORPH});
@@ -298,7 +298,9 @@ function showResult(card){
     const tag=$('#result-confidence');tag.textContent=card.label;tag.className=card.kind==='best'?'tag tag-quiet':'tag tag-ok';
     $('#result-speed').textContent=card.identified;$('#result-speed').hidden=!card.identified;
     $('#result-segment').textContent=card.segment;$('#result-segment').hidden=!card.segment;
-    const link=$('#result-link');link.hidden=!card.link;if(card.link)link.href=card.link;
+    const query=[card.title,card.artist].filter(Boolean).join(' ');
+    const ytm=$('#result-ytm');ytm.href=card.link||`https://music.youtube.com/search?q=${encodeURIComponent(query)}`;ytm.setAttribute('aria-label',`Open ${card.title} in YT Music`);
+    const spotify=$('#result-spotify');spotify.href=`https://open.spotify.com/search/${encodeURIComponent(query)}`;spotify.setAttribute('aria-label',`Search ${card.title} on Spotify`);
     renderHistory(history[0]?.at!==before);
   },()=>{
     const r=el.getBoundingClientRect();
@@ -324,7 +326,7 @@ setInterval(()=>{if(history.length&&!document.hidden)renderHistory();},60000);
 function cancelListen(){
   if(!run)return;
   run.abort();run=null;arcFinish=null;resetBoard({fade:true});clearHint();
-  if(prepared)setListen('idle','Tap to identify');
+  if(prepared)setListen('idle','Tap to identify music offline');
 }
 listen.onclick=()=>{
   if(run){cancelListen();return;}
@@ -352,7 +354,7 @@ listen.onclick=()=>{
     if(!live())return;
     const card=resultCard(listenOutcome(plan.state,{threshold:15}));
     if(card){
-      run=null;setListen('idle','Tap to identify');announce(card.kind==='best'?`Best match: ${card.title} by ${card.artist}.`:`Found ${card.title} by ${card.artist}.`);
+      run=null;setListen('idle','Tap to identify music offline');announce(card.kind==='best'?`Best match: ${card.title} by ${card.artist}.`:`Found ${card.title} by ${card.artist}.`);
       showResult(card);
     }else{
       const notMusic=plan.state.last?.status==='NOT_MUSIC'&&!plan.state.board.length;

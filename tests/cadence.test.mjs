@@ -168,7 +168,7 @@ test('a ready hint and silent checks never flash the setup card',()=>{
     assert.equal(setupPresentation('ready',hint).showCard,false);
     assert.equal(setupPresentation('ready',hint).micLocked,false);
   }
-  assert.equal(setupPresentation('checking',true).status,'Tap to identify');
+  assert.equal(setupPresentation('checking',true).status,'Tap to identify music offline');
   assert.equal(setupPresentation('checking',false).status,'Getting ready');
   for(const phase of ['download-model','pick-model','download-library','error'])assert.equal(setupPresentation(phase,true).showCard,true,phase);
   writeReadyHint(storage,false);assert.equal(readReadyHint(storage),false);

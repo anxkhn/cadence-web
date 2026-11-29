@@ -150,7 +150,7 @@ export function writeReadyHint(storage,ready){try{if(ready)storage?.setItem(READ
 // Silent checks never reveal the setup card; only real work or a failure does.
 export function setupPresentation(phase,hint=false){
   const showCard=!['checking','ready','updating'].includes(phase);
-  const status=phase==='ready'?'Tap to identify':phase==='checking'?(hint?'Tap to identify':'Getting ready'):phase==='updating'?'Updating the song library':phase==='error'?'Not ready yet':'Setting up';
+  const status=phase==='ready'?'Tap to identify music offline':phase==='checking'?(hint?'Tap to identify music offline':'Getting ready'):phase==='updating'?'Updating the song library':phase==='error'?'Not ready yet':'Setting up';
   return {showCard,status,micLocked:phase!=='ready'};
 }
 
