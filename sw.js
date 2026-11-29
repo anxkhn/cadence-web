@@ -25,5 +25,9 @@ self.addEventListener('fetch',event=>{
     return;
   }
   if(!PUBLIC_ASSETS.some(path=>new URL(path,self.location).pathname===url.pathname))return;
-  event.respondWith(caches.open(CACHE).then(async cache=>(await cache.match(event.request))||fetch(event.request)));
+  // Network first keeps HTML, CSS and JS from mixing versions after a deploy; the cache is the offline fallback.
+  event.respondWith(caches.open(CACHE).then(async cache=>{
+    try{const res=await fetch(event.request);if(res&&res.ok){cache.put(event.request,res.clone()).catch(()=>{});return res;}}catch{}
+    return (await cache.match(event.request))||fetch(event.request);
+  }));
 });

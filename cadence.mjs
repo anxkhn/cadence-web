@@ -358,7 +358,7 @@ listen.onclick=()=>{
       showResult(card);
     }else{
       const notMusic=plan.state.last?.status==='NOT_MUSIC'&&!plan.state.board.length;
-      const text=notMusic?'No music heard. Move closer to the sound.':'No match found.';
+      const text=notMusic?'No music heard. Move closer to the sound.':'No match found';
       if(boardRows.size){boardWrap.dataset.state='none';swapText($('#board-title'),'Closest guesses');}
       setListen('idle',text);if(!notMusic)showLibraryHint();announce(text);
     }
