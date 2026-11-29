@@ -1,0 +1,13 @@
+# Cadence
+
+> Offline song recognition PWA running entirely inside a browser tab using WebAssembly, WebGPU, and OPFS. One-time regional library download, then zero network calls.
+
+## Links
+- Live app: https://labs.anaskhan.me/cadence/
+- GitHub (web app): https://github.com/anxkhn/cadence-web
+- Author: Anas Khan (https://anaskhan.me | https://labs.anaskhan.me)
+
+## What it does
+- Captures microphone audio via AudioWorklet and resamples on-device in WebAssembly.
+- Runs a neural audio fingerprinting model locally (WebGPU / WebAssembly) and matches against an offline regional song index stored in Origin Private File System (OPFS).
+- Works completely offline after the initial one-time model and library download, with no server or cloud API calls.
