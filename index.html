@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f4f6">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e0e10">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Identify the song that is playing.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cadence">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; connect-src 'self' https://storage.googleapis.com; media-src 'self' blob:; worker-src 'self'; object-src 'none'; base-uri 'none'; manifest-src 'self'; img-src 'self'">
+<title>Cadence</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="#/"><img src="./icon.svg" alt="" width="26" height="26"><span>Cadence</span></a>
+  <nav class="segmented" aria-label="Mode"><a id="nav-simple" href="#/">Listen</a><a id="nav-debug" href="#debug">Library</a></nav>
+  <p id="app-status" class="app-status" data-state="checking" hidden><span class="dot" aria-hidden="true"></span><span id="app-status-text"></span></p>
+</header>
+
+<main id="simple-view" class="simple view">
+  <h1 id="simple-heading" class="visually-hidden" tabindex="-1">Identify music</h1>
+  <p id="announce" class="visually-hidden" role="status" aria-live="polite"></p>
+
+  <section class="stage" aria-label="Identify music">
+    <button id="listen" class="mic" type="button" aria-label="Identify a song" data-state="locked" disabled>
+      <span class="ring r1" aria-hidden="true"></span><span class="ring r2" aria-hidden="true"></span><span class="ring r3" aria-hidden="true"></span>
+      <svg class="arc" viewBox="0 0 200 200" aria-hidden="true"><circle class="arc-track" cx="100" cy="100" r="96" pathLength="100"/><circle id="listen-arc" class="arc-fill" cx="100" cy="100" r="96" pathLength="100"/></svg>
+      <span class="mic-face" aria-hidden="true">
+        <svg class="glyph glyph-mic" viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.75" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v3.25"/></svg>
+        <svg class="glyph glyph-stop" viewBox="0 0 24 24" width="34" height="34" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="3"/></svg>
+      </span>
+    </button>
+    <p id="listen-status" class="listen-status">Getting ready</p>
+  </section>
+
+  <section id="board-wrap" class="card board" aria-labelledby="board-title" hidden>
+    <h2 id="board-title" class="board-title">Closest matches</h2>
+    <ol id="board" class="board-list"></ol>
+  </section>
+
+  <section id="prep" class="card prep" aria-labelledby="prep-title" hidden>
+    <div class="prep-head">
+      <h2 id="prep-title">One-time download</h2>
+      <p id="prep-detail" class="prep-detail">Saved on this device once so Cadence can identify songs offline.</p>
+    </div>
+    <div id="prep-library" class="prep-library" hidden>
+      <span id="prep-code" class="code" aria-hidden="true"></span>
+      <span id="prep-library-name" class="prep-library-name">Song library</span>
+      <span id="prep-library-size" class="prep-size" data-loading="true"></span>
+    </div>
+    <div id="prep-progress-wrap" class="prep-progress-wrap" hidden>
+      <div class="prep-progress-head">
+        <span id="prep-progress-label" class="prep-progress-label">Downloading…</span>
+        <span id="prep-pct" class="prep-pct" aria-hidden="true"></span>
+      </div>
+      <div class="progress" role="progressbar" aria-labelledby="prep-title" aria-valuemin="0" aria-valuemax="100" id="prep-progress"><span id="prep-bar"></span></div>
+      <p id="prep-meta" class="meta"></p>
+    </div>
+    <div id="model-drop" class="model-drop" hidden>
+      <label class="drop" for="model-files">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg>
+        <span><strong>Choose model files</strong><span class="drop-hint">Select <code>libsense_nnfp_v3.so</code> and <code>v3_config_tah</code> together</span></span>
+      </label>
+      <input id="model-files" class="visually-hidden" type="file" multiple>
+    </div>
+    <button id="prep-start" class="btn btn-primary prep-btn" type="button" hidden>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
+      <span>Download library</span>
+    </button>
+    <button id="prep-retry" class="btn btn-secondary prep-btn" type="button" hidden>Try again</button>
+  </section>
+
+  <article id="result-card" class="card result" aria-labelledby="result-title" hidden>
+    <div class="emblem" aria-hidden="true">
+      <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" class="disc"/><circle cx="32" cy="32" r="24" class="groove"/><circle cx="32" cy="32" r="18" class="groove"/><circle cx="32" cy="32" r="9" class="label"/><circle cx="32" cy="32" r="2" class="hole"/></svg>
+    </div>
+    <div class="result-body">
+      <h2 id="result-title"></h2>
+      <p id="result-artist" class="artist"></p>
+      <p id="result-album" class="album"></p>
+      <p id="result-segment" class="segment" hidden></p>
+      <p class="tags"><span id="result-confidence" class="tag tag-ok"></span><span id="result-speed" class="tag tag-quiet" hidden></span><span class="tip-wrap"><button class="info" type="button" aria-label="About confidence" aria-describedby="tip-confidence"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.75" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 7.2v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="4.9" r="0.95" fill="currentColor"/></svg></button><span id="tip-confidence" class="tip" role="tooltip">How far above the threshold the best match scored.</span></span></p>
+    </div>
+    <a id="result-link" class="btn btn-primary result-link" target="_blank" rel="noreferrer">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>Open in YouTube Music
+    </a>
+  </article>
+
+  <section id="ready-extras" class="extras" hidden>
+    <p class="try">Try it: play <a href="https://music.youtube.com/watch?v=GqWYJT-iMTw" target="_blank" rel="noreferrer">Baby by Justin Bieber</a> on another device or tab, then tap the mic.</p>
+    <details class="how">
+      <summary>How it works</summary>
+      <ol>
+        <li>Tap the mic while a song plays.</li>
+        <li>Cadence listens for up to 12 seconds and turns the sound into a fingerprint.</li>
+        <li>It compares the fingerprint with the library stored on this device.</li>
+      </ol>
+    </details>
+  </section>
+
+  <section id="history-wrap" class="history" aria-labelledby="history-title" hidden>
+    <h2 id="history-title">Recent</h2>
+    <ol id="history"></ol>
+  </section>
+</main>
+
+<main id="debug-view" class="debug view" hidden>
+  <div class="debug-head">
+    <h1 id="debug-heading" tabindex="-1">Library</h1>
+    <p class="lede">Install regions and test recognition.</p>
+  </div>
+
+  <div class="bento">
+    <section class="card panel panel-libraries" aria-labelledby="lib-title">
+      <header class="panel-head"><h2 class="label-row"><span id="lib-title">Regional libraries</span><span class="tip-wrap"><button class="info" type="button" aria-label="About regional libraries" aria-describedby="tip-regions"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.75" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 7.2v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="4.9" r="0.95" fill="currentColor"/></svg></button><span id="tip-regions" class="tip" role="tooltip">Each region is a song catalog with its own charts. Recognition searches the active one.</span></span></h2><p id="lib-model" class="panel-sub">Checking the model</p></header>
+      <ul id="lib-list" class="lib-list" aria-label="Installed libraries"></ul>
+      <div class="add-region">
+        <label for="region-select">Add a region</label>
+        <div class="add-row">
+          <span class="select"><select id="region-select"></select></span>
+          <button id="region-install" class="btn btn-primary" type="button">Install</button>
+          <button id="region-cancel" class="btn btn-secondary" type="button" hidden>Cancel</button>
+        </div>
+        <div id="region-progress" class="progress" role="progressbar" aria-label="Install progress" aria-valuemin="0" aria-valuemax="100" hidden><span id="region-bar"></span></div>
+        <p id="lib-status" class="meta" role="status"></p>
+      </div>
+      <footer class="panel-foot"><button id="reset-storage" class="btn btn-danger" type="button">Erase all data</button></footer>
+    </section>
+
+    <section class="card panel panel-tester" aria-labelledby="test-title">
+      <header class="panel-head"><h2 id="test-title">Audio tester</h2><p class="panel-sub">Test a file or a browser tab</p></header>
+      <label id="test-drop" class="drop drop-large" for="test-file">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+        <span><strong id="test-file-name">Choose an audio file</strong><span class="drop-hint">WAV, MP3, M4A and more, up to 32 MB</span></span>
+      </label>
+      <input id="test-file" class="visually-hidden" type="file" accept="audio/*,.wav">
+      <div class="options">
+        <fieldset class="option"><legend class="label-row">Backend<span class="tip-wrap"><button class="info" type="button" aria-label="About backend" aria-describedby="tip-backend"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.75" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 7.2v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="4.9" r="0.95" fill="currentColor"/></svg></button><span id="tip-backend" class="tip" role="tooltip">Auto uses WebGPU when available and checks it against CPU, otherwise CPU. CPU WASM runs the fingerprint model in WebAssembly on the CPU. WebGPU runs it on the graphics card, and results are verified against CPU.</span></span></legend><div class="pills">
+          <label><input type="radio" name="backend" value="auto" checked><span>Auto</span></label>
+          <label><input type="radio" name="backend" value="cpu"><span>CPU WASM</span></label>
+          <label><input type="radio" name="backend" value="gpu"><span>WebGPU</span></label>
+        </div></fieldset>
+        <fieldset class="option"><legend class="label-row">Music gate<span class="tip-wrap"><button class="info" type="button" aria-label="About music gate" aria-describedby="tip-gate"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.75" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 7.2v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="4.9" r="0.95" fill="currentColor"/></svg></button><span id="tip-gate" class="tip" role="tooltip">A small music detector runs first. If the audio is silence, speech or noise, the song search is skipped. Off searches everything, which can produce wrong matches.</span></span></legend><div class="pills">
+          <label><input type="radio" name="gate" value="on" checked><span>On</span></label>
+          <label><input type="radio" name="gate" value="off"><span>Off</span></label>
+        </div></fieldset>
+        <fieldset class="option"><legend class="label-row">Length<span class="tip-wrap"><button class="info" type="button" aria-label="About length" aria-describedby="tip-length"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.75" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 7.2v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="4.9" r="0.95" fill="currentColor"/></svg></button><span id="tip-length" class="tip" role="tooltip">How much audio from the file to test.</span></span></legend><div class="pills">
+          <label><input type="radio" name="length" value="5"><span>5 s</span></label>
+          <label><input type="radio" name="length" value="8"><span>8 s</span></label>
+          <label><input type="radio" name="length" value="12" checked><span>12 s</span></label>
+        </div></fieldset>
+        <div class="option"><span class="label-row"><label class="legend" for="threshold">Threshold</label><span class="tip-wrap"><button class="info" type="button" aria-label="About threshold" aria-describedby="tip-threshold"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.75" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 7.2v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="4.9" r="0.95" fill="currentColor"/></svg></button><span id="tip-threshold" class="tip" role="tooltip">Minimum match score to accept a song. Higher means fewer false matches.</span></span></span><input id="threshold" class="num" type="number" value="15" min="1" step="1" inputmode="numeric"></div>
+      </div>
+      <div class="actions">
+        <button id="test-run" class="btn btn-primary" type="button" disabled>Identify file</button>
+        <button id="test-tab" class="btn btn-secondary" type="button">Test tab audio</button>
+        <button id="test-cancel" class="btn btn-secondary" type="button" hidden>Cancel</button>
+      </div>
+      <p id="test-status" class="meta" role="status"></p>
+    </section>
+
+    <section class="card panel panel-inspector" aria-labelledby="inspect-title">
+      <header class="panel-head"><h2 id="inspect-title">Inspector</h2><p class="panel-sub">Details from the last test</p></header>
+      <p id="m-empty" class="empty-state">Run a test to see details</p>
+      <div id="m-body" class="m-body" hidden>
+        <dl class="metrics">
+          <div class="wide"><dt>Status</dt><dd id="m-status"></dd></div>
+          <div class="wide"><dt>Top match</dt><dd id="m-match"></dd></div>
+          <div><dt class="label-row">Score<span class="tip-wrap"><button class="info" type="button" aria-label="About score" aria-describedby="tip-score"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.75" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 7.2v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="4.9" r="0.95" fill="currentColor"/></svg></button><span id="tip-score" class="tip" role="tooltip">Match score of the top candidate, next to the threshold it had to reach.</span></span></dt><dd id="m-score"></dd></div>
+          <div><dt class="label-row">Offset<span class="tip-wrap"><button class="info" type="button" aria-label="About offset" aria-describedby="tip-offset"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.75" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 7.2v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="4.9" r="0.95" fill="currentColor"/></svg></button><span id="tip-offset" class="tip" role="tooltip">Where in the song the clip lines up.</span></span></dt><dd id="m-offset"></dd></div>
+          <div><dt class="label-row">Gate<span class="tip-wrap"><button class="info" type="button" aria-label="About gate result" aria-describedby="tip-m-gate"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.75" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 7.2v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="4.9" r="0.95" fill="currentColor"/></svg></button><span id="tip-m-gate" class="tip" role="tooltip">Music detector verdict and its highest music score. Off means the search ran ungated.</span></span></dt><dd id="m-gate"></dd></div>
+          <div><dt>Backend</dt><dd id="m-backend"></dd></div>
+          <div><dt>Latency</dt><dd id="m-latency"></dd></div>
+          <div><dt>Library</dt><dd id="m-library"></dd></div>
+        </dl>
+        <details class="raw"><summary>Candidates</summary><pre id="m-candidates"></pre></details>
+      </div>
+    </section>
+  </div>
+</main>
+<footer class="foot">
+  <div class="foot-row">
+    <p><a href="https://github.com/anxkhn/cadence-web" target="_blank" rel="noreferrer">Built with Cadence</a><span aria-hidden="true"> · </span><a href="https://github.com/anxkhn/cadence-core" target="_blank" rel="noreferrer">core</a></p>
+    <button id="install" class="btn btn-secondary btn-small" type="button" hidden>Install app</button>
+    <p id="ios-hint" class="ios-hint" hidden>To install, tap Share, then Add to Home Screen.</p>
+  </div>
+  <div class="foot-labs">
+    <p>explore my other experiments at <a href="https://labs.anaskhan.me" target="_blank" rel="noreferrer">labs.anaskhan.me</a></p>
+    <p class="foot-links"><a href="https://x.com/anxkhn" target="_blank" rel="noreferrer">twitter.</a><a href="https://linkedin.com/in/anxkhn" target="_blank" rel="noreferrer">linkedin.</a><a href="https://github.com/anxkhn" target="_blank" rel="noreferrer">github.</a><a href="https://anaskhan.me" target="_blank" rel="noreferrer">anaskhan.me.</a></p>
+  </div>
+</footer>
+<script type="module" src="./app.mjs"></script>
+<script type="module" src="./cadence.mjs"></script>
+</body>
+</html>

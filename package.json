@@ -1,0 +1,12 @@
+{
+  "name": "cadence-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "serve": "node tools/serve.mjs",
+    "build:static": "node tools/build-static.mjs dist",
+    "build:resampler": "node tools/build-resampler.mjs",
+    "build:wasm": "cargo build --manifest-path kernels/Cargo.toml --target wasm32-unknown-unknown --release && cp kernels/target/wasm32-unknown-unknown/release/vector_music_browser_kernels.wasm distance.wasm"
+  }
+}

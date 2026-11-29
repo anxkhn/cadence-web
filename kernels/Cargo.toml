@@ -1,0 +1,16 @@
+[package]
+name = "vector_music_browser_kernels"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[features]
+simd = []
+
+[profile.release]
+opt-level = 3
+lto = true
+panic = "abort"
