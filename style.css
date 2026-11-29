@@ -143,11 +143,11 @@ button, input, select { font: inherit; color: inherit; }
 
 /* Compact resting stage while first-run setup card is active */
 .simple[data-setup="true"] .stage { padding: clamp(1.25rem, 5vh, 2.5rem) 0 0.25rem; }
-.simple[data-setup="true"] .mic { width: 108px; height: 108px; }
+.simple[data-setup="true"] .mic { width: 116px; height: 116px; }
 .simple[data-setup="true"] .listen-status, .simple[data-setup="true"] .listen-hint { display: none; }
 
 .mic {
-  position: relative; width: 224px; height: 224px; padding: 0; border: 0; border-radius: 50%;
+  position: relative; width: min(280px, 76vw); height: min(280px, 76vw); padding: 0; border: 0; border-radius: 50%;
   background: transparent; cursor: pointer; display: grid; place-items: center;
   touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   transition: transform 180ms var(--ease-out);
@@ -157,7 +157,7 @@ button, input, select { font: inherit; color: inherit; }
 .mic:disabled { cursor: default; }
 .mic:focus-visible { outline: 2px solid var(--focus); outline-offset: 6px; }
 
-.listen-status { margin-top: 0.9rem; font-size: 1.32rem; font-weight: 650; letter-spacing: -0.02em; text-align: center; min-height: 1.95rem; font-variant-numeric: tabular-nums; }
+.listen-status { margin-top: 0.25rem; font-size: 1.35rem; font-weight: 650; letter-spacing: -0.02em; text-align: center; min-height: 1.95rem; font-variant-numeric: tabular-nums; }
 .listen-hint { margin-top: 0.35rem; font-size: 0.88rem; color: var(--muted); text-align: center; animation: rise 240ms var(--ease-out); }
 .listen-hint a { color: var(--text); text-decoration-color: var(--accent); text-decoration-thickness: 1.5px; text-underline-offset: 3px; font-weight: 560; }
 
