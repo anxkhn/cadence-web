@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
+    "test:kernels": "node tools/test-kernels.mjs",
     "serve": "node tools/serve.mjs",
     "build:static": "node tools/build-static.mjs dist",
     "build:resampler": "node tools/build-resampler.mjs",

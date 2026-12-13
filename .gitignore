@@ -1,5 +1,6 @@
 dist/
 node_modules/
+.blaze/
 kernels/target/
 resampler/build/
 .DS_Store
