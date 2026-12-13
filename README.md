@@ -122,15 +122,20 @@ This writes only the public static assets and a stamped `sw.js` into `dist/`. No
 
 ### Rebuilding WebAssembly modules
 
-Prebuilt `nnfp.wasm`, `distance.wasm`, and `resample.wasm` binaries are committed in the repository. To rebuild the Rust kernels or C resampler from source:
+Prebuilt `nnfp.wasm`, `distance.wasm`, and `resample.wasm` binaries are committed in the repository. To test or rebuild the Rust kernels or C resampler from source:
 
 ```sh
+# Run host unit tests for the Rust kernels (uses Blaze when installed, otherwise cargo)
+npm run test:kernels
+
 # Rebuild distance.wasm from kernels/ (requires Rust + wasm32-unknown-unknown target)
 npm run build:wasm
 
 # Rebuild resample.wasm from vendored BSD libresample (requires clang + rust-lld)
 npm run build:resampler
 ```
+
+Because `kernels/` has zero external crate dependencies, [Blaze](https://ix.dev/blaze/) (`blaze check kernels`, `blaze test kernels`) reuses cached test passes and reruns affected checks quickly after edits (verified with Blaze `0.20261202.1` on Apple Silicon macOS; set `NO_BLAZE=1` to force `cargo`). Blaze does not target `wasm32`, so production `wasm32-unknown-unknown` builds still use `cargo` via `npm run build:wasm`.
 
 > [!IMPORTANT]
 > Model parameter files (`libsense_nnfp_v3.so` and `v3_config_tah`) are **not** included in this repository. Cadence never executes native `.so` code; it only reads pinned weight tensors and configuration tables as data.
